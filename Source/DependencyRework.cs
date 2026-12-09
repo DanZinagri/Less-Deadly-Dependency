@@ -7,12 +7,13 @@ namespace LessDeadlyDependency
 {
     // Turns each dependency hediff's coma stage into a non-lethal "chronic deficiency" plateau, once at startup.
     // Severity keeps climbing until that stage and then stops (maxSeverity), so the pawn stays there until a dose
-    // resets it. Done in code rather than XML because the caps come from the settings and XML caches would bake them in.
+    // resets it. With the coma setting on, the coma stage is kept as it is and only what follows it (death) goes.
     [StaticConstructorOnStartup]
     public static class DependencyRework
     {
         private const string HussarHediff = "VREH_GeneticDrugNeed_Luci";
         private const string HussarGene = "VREH_ChemicalDependency_Luciferium";
+        private const string OgrokHediff = "VX_MeatCraving";
 
         static DependencyRework()
         {
@@ -32,11 +33,34 @@ namespace LessDeadlyDependency
                     GeneDef gene = DefDatabase<GeneDef>.GetNamedSilentFail(HussarGene);
                     if (gene != null)
                     {
-                        gene.description = "LDD_HussarLuciferiumGeneDesc".Translate();
+                        gene.description = (LessDeadlyDependencyMod.settings.comaMode ? "LDD_HussarLuciferiumGeneDescComa" : "LDD_HussarLuciferiumGeneDesc").Translate();
                         typeof(GeneDef).GetField("cachedDescription", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(gene, null);
                     }
                 }
             }
+
+            if (LessDeadlyDependencyMod.OgrokIncluded && !LessDeadlyDependencyMod.settings.comaMode)
+            {
+                // The XML patch (Mods/Ogrok) added the chronic stage as the last one, with the default caps.
+                HediffDef ogrokHediff = DefDatabase<HediffDef>.GetNamedSilentFail(OgrokHediff);
+                if (ogrokHediff != null && ogrokHediff.lethalSeverity < 0f && !ogrokHediff.stages.NullOrEmpty())
+                {
+                    ogrokHediff.stages[ogrokHediff.stages.Count - 1].capMods = ChronicCaps();
+                }
+            }
+        }
+
+        private static List<PawnCapacityModifier> ChronicCaps()
+        {
+            LessDeadlyDependencySettings settings = LessDeadlyDependencyMod.settings;
+            return new List<PawnCapacityModifier>
+            {
+                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Consciousness, setMax = settings.consciousnessCap },
+                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Moving, setMax = settings.movingCap },
+                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Manipulation, setMax = settings.manipulationCap },
+                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Sight, setMax = settings.sightCap },
+                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Hearing, setMax = settings.hearingCap }
+            };
         }
 
         private static bool Rework(HediffDef def)
@@ -51,20 +75,15 @@ namespace LessDeadlyDependency
                 return false;
             }
 
-            LessDeadlyDependencySettings settings = LessDeadlyDependencyMod.settings;
             HediffStage stage = def.stages[index];
-            stage.label = "LDD_ChronicDeficiency".Translate();
-            stage.untranslatedLabel = stage.label;
-            stage.overrideLabel = null;
             stage.lifeThreatening = false;
-            stage.capMods = new List<PawnCapacityModifier>
+            if (!LessDeadlyDependencyMod.settings.comaMode)
             {
-                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Consciousness, setMax = settings.consciousnessCap },
-                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Moving, setMax = settings.movingCap },
-                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Manipulation, setMax = settings.manipulationCap },
-                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Sight, setMax = settings.sightCap },
-                new PawnCapacityModifier { capacity = PawnCapacityDefOf.Hearing, setMax = settings.hearingCap }
-            };
+                stage.label = "LDD_ChronicDeficiency".Translate();
+                stage.untranslatedLabel = stage.label;
+                stage.overrideLabel = null;
+                stage.capMods = ChronicCaps();
+            }
             // Hussar's version has a further stage that sets consciousness to 0, which kills on its own.
             def.stages.RemoveRange(index + 1, def.stages.Count - index - 1);
 

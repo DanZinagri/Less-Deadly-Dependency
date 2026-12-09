@@ -10,8 +10,12 @@
 
 	<LDD_HussarLuciferiumGeneDesc>Carriers of this gene need to ingest luciferium on a regular basis to stay healthy. After 10 days without luciferium, carriers will suffer from luciferium deficiency. After 20 days, it settles into a chronic deficiency that does not get any worse. It is never lethal, but it lasts until they ingest luciferium again.</LDD_HussarLuciferiumGeneDesc>
 
+	<LDD_HussarLuciferiumGeneDescComa>Carriers of this gene need to ingest luciferium on a regular basis to stay healthy. After 10 days without luciferium, carriers will suffer from luciferium deficiency. After 20 days, they fall into a coma. It is never lethal, but it lasts until they are given luciferium again.</LDD_HussarLuciferiumGeneDescComa>
+
 	<!-- Settings -->
 	<LDD_RequiresRestart>Requires restart.</LDD_RequiresRestart>
+	<LDD_ComaMode>End in a coma instead of a chronic deficiency</LDD_ComaMode>
+	<LDD_ComaModeTip>When ticked, an unsatisfied dependency still ends in the coma (day 30 for vanilla dependencies), but the coma never kills. It lasts until someone gives the pawn what they need. The chronic deficiency caps are not used.</LDD_ComaModeTip>
 	<LDD_ChronicIntro>Instead of a coma and death, an unsatisfied dependency settles into a chronic deficiency at the point where the coma used to start (day 30 for vanilla dependencies). These caps apply at that stage.</LDD_ChronicIntro>
 	<LDD_ConsciousnessCap>Consciousness cap: {0}</LDD_ConsciousnessCap>
 	<LDD_ConsciousnessCapTip>Below 30% a pawn falls unconscious, so the slider stops there. Other injuries still stack on top, so leave some margin.</LDD_ConsciousnessCapTip>
@@ -21,8 +25,11 @@
 	<LDD_SightCap>Sight cap: {0}</LDD_SightCap>
 	<LDD_HearingCap>Hearing cap: {0}</LDD_HearingCap>
 	<LDD_IncludeHussar>Include VRE - Hussar's luciferium dependency</LDD_IncludeHussar>
-	<LDD_IncludeHussarTip>Hussar's luciferium dependency gene uses its own condition: coma after 20 days, death after 30. When ticked it gets the same chronic stage at day 20 instead.</LDD_IncludeHussarTip>
+	<LDD_IncludeHussarTip>Hussar's luciferium dependency gene uses its own condition: coma after 20 days, death after 30. When ticked, it stops at day 20 with the same final stage as the others (chronic deficiency or coma).</LDD_IncludeHussarTip>
 	<LDD_HussarNotLoaded>(VRE - Hussar is not loaded)</LDD_HussarNotLoaded>
+	<LDD_IncludeOgrok>Include Van's Ogrok Xenotype's meat dependency</LDD_IncludeOgrok>
+	<LDD_IncludeOgrokTip>The Ogrok meat dependency gene uses its own condition, which ends in a blind rage and then death. When ticked, the same final stage as the others (chronic deficiency or coma) replaces death. Untick to keep the original.</LDD_IncludeOgrokTip>
+	<LDD_OgrokNotLoaded>(Van's Ogrok Xenotype is not loaded)</LDD_OgrokNotLoaded>
 	<LDD_ResetDefaults>Reset to defaults</LDD_ResetDefaults>
 
 </LanguageData>

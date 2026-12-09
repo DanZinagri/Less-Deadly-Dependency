@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Van's Ogrok Xenotype: its meat dependency is an EBSG Framework dependency with its own hediff, lethal at its
+     lethalSeverity. That value has changed between versions of the mod, so the new final stage copies it instead
+     of repeating it, and the texts name no day counts. The operations run in this order. Each operation is skipped when the Ogrok setting is off, which leaves the original as is.
+     Operations with <coma> only run when the final-stage setting matches it. The chronic caps below are the
+     defaults; DependencyRework.cs replaces them with the ones from the settings. -->
+<Patch>
+
+	<!-- The final stage. Its minSeverity is a placeholder, overwritten below. -->
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<coma>false</coma>
+		<operation Class="PatchOperationAdd">
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/stages</xpath>
+			<value>
+				<li>
+					<label>chronic deficiency</label>
+					<minSeverity>0</minSeverity>
+					<hungerRateFactorOffset>0.3</hungerRateFactorOffset>
+					<capMods>
+						<li>
+							<capacity>Consciousness</capacity>
+							<setMax>0.65</setMax>
+						</li>
+						<li>
+							<capacity>Moving</capacity>
+							<setMax>0.7</setMax>
+						</li>
+						<li>
+							<capacity>Manipulation</capacity>
+							<setMax>0.5</setMax>
+						</li>
+						<li>
+							<capacity>Sight</capacity>
+							<setMax>0.9</setMax>
+						</li>
+						<li>
+							<capacity>Hearing</capacity>
+							<setMax>0.9</setMax>
+						</li>
+					</capMods>
+				</li>
+			</value>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<coma>true</coma>
+		<operation Class="PatchOperationAdd">
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/stages</xpath>
+			<value>
+				<li>
+					<overrideLabel>deficiency coma</overrideLabel>
+					<minSeverity>0</minSeverity>
+					<capMods>
+						<li>
+							<capacity>Consciousness</capacity>
+							<setMax>0.1</setMax>
+						</li>
+					</capMods>
+				</li>
+			</value>
+		</operation>
+	</Operation>
+
+	<!-- The final stage takes over where death was, and severity stops there so it never gets worse. -->
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<operation Class="LessDeadlyDependency.PatchOperationCopyValue">
+			<from>Defs/HediffDef[defName="VX_MeatCraving"]/lethalSeverity</from>
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/stages/li[last()]/minSeverity</xpath>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<operation Class="LessDeadlyDependency.PatchOperationCopyValue">
+			<from>Defs/HediffDef[defName="VX_MeatCraving"]/lethalSeverity</from>
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/maxSeverity</xpath>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<operation Class="PatchOperationRemove">
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/lethalSeverity</xpath>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<coma>false</coma>
+		<operation Class="PatchOperationReplace">
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/description</xpath>
+			<value>
+				<description>This person has a genetically-induced biochemical dependency on meat. Without regular portions, their health and mood degrade until they settle into a chronic deficiency. It is not lethal, but it lasts until they eat meat again.\n\nTakes effect after age: 13.</description>
+			</value>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<coma>true</coma>
+		<operation Class="PatchOperationReplace">
+			<xpath>Defs/HediffDef[defName="VX_MeatCraving"]/description</xpath>
+			<value>
+				<description>This person has a genetically-induced biochemical dependency on meat. Without regular portions, their health and mood degrade until they fall into a coma. It is not lethal, but it lasts until they are fed meat again.\n\nTakes effect after age: 13.</description>
+			</value>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<coma>false</coma>
+		<operation Class="PatchOperationReplace">
+			<xpath>Defs/GeneDef[defName="VX_MeatDependency"]/description</xpath>
+			<value>
+				<description>Carriers of this gene need to eat meat to stay healthy. Without meat, carriers suffer increased hunger and then enter a blind rage. In the end it settles into a chronic deficiency that does not get any worse. It is never lethal, but it lasts until they eat meat again.</description>
+			</value>
+		</operation>
+	</Operation>
+
+	<Operation Class="LessDeadlyDependency.PatchOperationOgrok">
+		<coma>true</coma>
+		<operation Class="PatchOperationReplace">
+			<xpath>Defs/GeneDef[defName="VX_MeatDependency"]/description</xpath>
+			<value>
+				<description>Carriers of this gene need to eat meat to stay healthy. Without meat, carriers suffer increased hunger and then enter a blind rage. In the end they fall into a coma. It is never lethal, but it lasts until they are fed meat again.</description>
+			</value>
+		</operation>
+	</Operation>
+
+</Patch>

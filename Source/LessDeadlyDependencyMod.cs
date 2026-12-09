@@ -22,6 +22,9 @@ namespace LessDeadlyDependency
         public float sightCap = DefaultSightCap;
         public float hearingCap = DefaultHearingCap;
         public bool includeHussarLuciferium;
+        public bool includeOgrokMeat = true;
+        // The final stage is a permanent coma instead of the chronic deficiency; the caps above are then unused.
+        public bool comaMode;
 
         public override void ExposeData()
         {
@@ -31,6 +34,8 @@ namespace LessDeadlyDependency
             Scribe_Values.Look(ref sightCap, "sightCap", DefaultSightCap);
             Scribe_Values.Look(ref hearingCap, "hearingCap", DefaultHearingCap);
             Scribe_Values.Look(ref includeHussarLuciferium, "includeHussarLuciferium", false);
+            Scribe_Values.Look(ref includeOgrokMeat, "includeOgrokMeat", true);
+            Scribe_Values.Look(ref comaMode, "comaMode", false);
             consciousnessCap = Mathf.Clamp(consciousnessCap, MinConsciousnessCap, 1f);
             movingCap = Mathf.Clamp(movingCap, MinMovingCap, 1f);
             manipulationCap = Mathf.Clamp01(manipulationCap);
@@ -46,12 +51,15 @@ namespace LessDeadlyDependency
             sightCap = DefaultSightCap;
             hearingCap = DefaultHearingCap;
             includeHussarLuciferium = false;
+            includeOgrokMeat = true;
+            comaMode = false;
         }
     }
 
     public class LessDeadlyDependencyMod : Mod
     {
         public const string HussarPackageId = "vanillaracesexpanded.hussar";
+        public const string OgrokPackageId = "vanxenotype.Ogrok";
 
         public static LessDeadlyDependencySettings settings;
 
@@ -63,6 +71,10 @@ namespace LessDeadlyDependency
         public static bool HussarActive => ModLister.GetActiveModWithIdentifier(HussarPackageId, ignorePostfix: true) != null;
 
         public static bool HussarIncluded => settings.includeHussarLuciferium && HussarActive;
+
+        public static bool OgrokActive => ModLister.GetActiveModWithIdentifier(OgrokPackageId, ignorePostfix: true) != null;
+
+        public static bool OgrokIncluded => settings.includeOgrokMeat && OgrokActive;
 
         public override string SettingsCategory()
         {
@@ -78,9 +90,41 @@ namespace LessDeadlyDependency
             listing.Label("LDD_RequiresRestart".Translate());
             GUI.color = Color.white;
             listing.Gap();
-            listing.Label("LDD_ChronicIntro".Translate());
+            listing.CheckboxLabeled("LDD_ComaMode".Translate(), ref settings.comaMode, "LDD_ComaModeTip".Translate());
             listing.Gap();
 
+            if (!settings.comaMode)
+            {
+                DoChronicSliders(listing);
+            }
+
+            listing.CheckboxLabeled("LDD_IncludeHussar".Translate(), ref settings.includeHussarLuciferium, "LDD_IncludeHussarTip".Translate());
+            if (!HussarActive)
+            {
+                GUI.color = Color.gray;
+                listing.Label("LDD_HussarNotLoaded".Translate());
+                GUI.color = Color.white;
+            }
+            listing.CheckboxLabeled("LDD_IncludeOgrok".Translate(), ref settings.includeOgrokMeat, "LDD_IncludeOgrokTip".Translate());
+            if (!OgrokActive)
+            {
+                GUI.color = Color.gray;
+                listing.Label("LDD_OgrokNotLoaded".Translate());
+                GUI.color = Color.white;
+            }
+            listing.Gap();
+
+            if (listing.ButtonText("LDD_ResetDefaults".Translate(), widthPct: 0.3f))
+            {
+                settings.Reset();
+            }
+            listing.End();
+        }
+
+        private static void DoChronicSliders(Listing_Standard listing)
+        {
+            listing.Label("LDD_ChronicIntro".Translate());
+            listing.Gap();
             listing.Label("LDD_ConsciousnessCap".Translate(settings.consciousnessCap.ToStringPercent()), tooltip: "LDD_ConsciousnessCapTip".Translate());
             settings.consciousnessCap = Step(listing.Slider(settings.consciousnessCap, LessDeadlyDependencySettings.MinConsciousnessCap, 1f));
             listing.Label("LDD_MovingCap".Translate(settings.movingCap.ToStringPercent()), tooltip: "LDD_MovingCapTip".Translate());
@@ -92,21 +136,6 @@ namespace LessDeadlyDependency
             listing.Label("LDD_HearingCap".Translate(settings.hearingCap.ToStringPercent()));
             settings.hearingCap = Step(listing.Slider(settings.hearingCap, 0f, 1f));
             listing.Gap();
-
-            listing.CheckboxLabeled("LDD_IncludeHussar".Translate(), ref settings.includeHussarLuciferium, "LDD_IncludeHussarTip".Translate());
-            if (!HussarActive)
-            {
-                GUI.color = Color.gray;
-                listing.Label("LDD_HussarNotLoaded".Translate());
-                GUI.color = Color.white;
-            }
-            listing.Gap();
-
-            if (listing.ButtonText("LDD_ResetDefaults".Translate(), widthPct: 0.3f))
-            {
-                settings.Reset();
-            }
-            listing.End();
         }
 
         // Sliders snap to 5% steps; both minimums (30%, 15%) are on that grid.
